@@ -1,0 +1,60 @@
+name: Python Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.8', '3.9', '3.10']
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 pytest pytest-cov
+        pip install -r requirements.txt
+
+    - name: Lint with flake8
+      run: |
+        # stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # exit-zero treats all errors as warnings
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+    - name: Run basic tests
+      run: |
+        python -c "import torch; print(f'PyTorch version: {torch.__version__}')"
+        python -c "import segmentation_models_pytorch as smp; print('segmentation_models_pytorch imported successfully')"
+        python -c "import cv2; print('OpenCV imported successfully')"
+        python -c "import albumentations; print('Albumentations imported successfully')"
+
+    - name: Check imports
+      run: |
+        python -c "
+        import torch
+        import torch.nn as nn
+        from torch.utils.data import Dataset, DataLoader
+        from sklearn.model_selection import train_test_split
+        import albumentations as A
+        from albumentations.pytorch import ToTensorV2
+        import segmentation_models_pytorch as smp
+        from tqdm import tqdm
+        import cv2
+        import numpy as np
+        import matplotlib.pyplot as plt
+        print('All imports successful!')
+        "
