@@ -1,5 +1,4 @@
-torch==1.13.1
-torchvision==0.14.1
+torch==0.14.1
 segmentation-models-pytorch==0.3.3
 albumentations==1.4.0
 opencv-python==4.6.0.66
